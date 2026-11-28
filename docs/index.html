@@ -5,198 +5,123 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNO Flip! Scorer — Marcador Oficial de Pontuação</title>
   <meta name="description" content="Aplicação web moderna e responsiva para marcar pontuações de UNO Flip! com regras oficiais Mattel, placar em tela cheia e efeitos sonoros." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Inter,sans-serif' font-weight='800' font-size='22'%3EUNO%3C/text%3E%3C/svg%3E" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jonatas07rocha.github.io/uno-flip-scorer/" />
+  <meta property="og:title" content="UNO Flip! Scorer — Marcador Oficial de Pontuação" />
+  <meta property="og:description" content="Calculadora de cartas de ação, placar em tela cheia automático, som e confetes." />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0a14;
-      --surface: #141225;
-      --surface-2: #1c1933;
-      --border: #2e2952;
+      --bg: #09090f;
+      --surface: #12121d;
+      --surface-2: #191928;
+      --border: #27273c;
       --text: #f3f4f6;
-      --muted: #a1a1c2;
-      --accent: #a855f7;
-      --accent-2: #ec4899;
+      --muted: #9ca3af;
+      --nav-bg: rgba(9, 9, 15, 0.82);
+      --pill-bg: rgba(99, 102, 241, 0.14);
+      --pill-text: #a5b4fc;
       --grad: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
       --radius: 16px;
     }
 
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --nav-bg: rgba(248, 250, 252, 0.86);
+      --pill-bg: rgba(99, 102, 241, 0.1);
+      --pill-text: #4338ca;
+    }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 82% 10%, rgba(168, 85, 247, 0.18), transparent 40%),
-        radial-gradient(circle at 12% 38%, rgba(236, 72, 153, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 6%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(circle at 10% 32%, rgba(236, 72, 153, 0.1), transparent 42%),
         var(--bg);
       color: var(--text);
       line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      background: rgba(11, 10, 20, 0.8);
-      border-bottom: 1px solid rgba(46, 41, 82, 0.7);
-    }
+    nav { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(14px); background: var(--nav-bg); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.04rem; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--grad); color: #fff; display: grid; place-items: center; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
 
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 68px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.06rem; }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--grad);
-      color: #fff;
-      display: grid;
-      place-items: center;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 20px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.94rem;
-      border: 1px solid transparent;
-      transition: transform 0.15s ease;
-    }
-
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border-radius: 10px; font-family: inherit; font-weight: 600; font-size: 0.88rem; border: 1px solid transparent; cursor: pointer; transition: transform 0.15s ease; }
     .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 10px 26px rgba(168, 85, 247, 0.28); }
+    .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 22px rgba(99, 102, 241, 0.25); }
     .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-icon { padding: 9px; width: 38px; height: 38px; }
 
-    .hero {
-      padding: 68px 0 56px;
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 42px;
-      align-items: center;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(168, 85, 247, 0.14);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      color: #d8b4fe;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-
-    h1 {
-      margin: 0 0 16px;
-      font-size: clamp(2rem, 4vw, 3.15rem);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      font-weight: 800;
-    }
-
-    .gradient-text {
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero p { margin: 0 0 26px; color: var(--muted); font-size: 1.05rem; }
+    .hero { padding: 68px 0 48px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 44px; align-items: center; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--pill-bg); border: 1px solid rgba(99, 102, 241, 0.35); color: var(--pill-text); font-size: 0.82rem; font-weight: 600; margin-bottom: 18px; }
+    h1 { margin: 0 0 16px; font-size: clamp(2.1rem, 4.2vw, 3.2rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 800; }
+    .gradient-text { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { margin: 0 0 26px; color: var(--muted); font-size: 1.06rem; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-    .scoreboard {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.5);
-    }
+    .mockup { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; position: relative; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+    .mockup::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--grad); }
+    .score-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; font-weight: 600; }
+    .score-pts { font-size: 1.15rem; font-weight: 800; color: var(--pill-text); }
 
-    .score-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
+    section.block { padding: 48px 0; }
+    .section-head { margin-bottom: 28px; }
+    .section-head h2 { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -0.02em; }
+    .section-head p { margin: 0; color: var(--muted); }
 
-    .score-pts {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #d8b4fe;
-    }
-
-    section { padding: 56px 0; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .icon-box { width: 40px; height: 40px; border-radius: 11px; background: var(--pill-bg); border: 1px solid rgba(99, 102, 241, 0.3); color: var(--pill-text); display: grid; place-items: center; margin-bottom: 14px; }
+    .card h3 { margin: 0 0 8px; font-size: 1.06rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
 
-    .feature {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-    }
+    footer { border-top: 1px solid var(--border); padding: 30px 0; margin-top: 24px; color: var(--muted); font-size: 0.88rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 
-    .icon-box {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: rgba(168, 85, 247, 0.14);
-      color: #c084fc;
-      display: grid;
-      place-items: center;
-      margin-bottom: 14px;
-    }
-
-    .feature h3 { margin: 0 0 8px; font-size: 1.04rem; }
-    .feature p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .hero, .grid-3 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
     }
   </style>
 </head>
 <body>
-  <nav>
+  <nav aria-label="Navegação principal">
     <div class="container nav-inner">
       <a href="#" class="brand">
         <span class="brand-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         </span>
         UNO Flip! Scorer
       </a>
-      <div style="display:flex; gap:10px;">
-        <a class="btn btn-secondary" href="https://github.com/jonatas07rocha/uno-flip-scorer" target="_blank" rel="noopener">GitHub</a>
+      <div class="nav-links">
+        <a href="#recursos">Recursos</a>
+        <a href="https://jonatas07rocha.github.io/" target="_blank" rel="noopener">Portfólio</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-secondary btn-icon" id="themeToggle" type="button" aria-label="Alternar tema claro e escuro">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
         <a class="btn btn-primary" href="https://uno-flip-scorer.vercel.app" target="_blank" rel="noopener">Abrir Marcador</a>
       </div>
     </div>
@@ -216,40 +141,35 @@
         </div>
       </div>
 
-      <div class="scoreboard">
-        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:12px; font-weight:600;">PLACAR DA PARTIDA • META 500 PTS</div>
-        <div class="score-row">
-          <span>1. Jônatas</span>
-          <span class="score-pts">340 pts</span>
-        </div>
-        <div class="score-row">
-          <span>2. Naiara</span>
-          <span class="score-pts">285 pts</span>
-        </div>
-        <div class="score-row" style="margin-bottom:0;">
-          <span>3. Convidado</span>
-          <span class="score-pts">190 pts</span>
-        </div>
+      <div class="mockup">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px; font-weight:600;">PLACAR DA PARTIDA • META 500 PTS</div>
+        <div class="score-row"><span>1. Jônatas</span><span class="score-pts">340 pts</span></div>
+        <div class="score-row"><span>2. Naiara</span><span class="score-pts">285 pts</span></div>
+        <div class="score-row" style="margin-bottom:0;"><span>3. Convidado</span><span class="score-pts">190 pts</span></div>
       </div>
     </section>
 
-    <section>
+    <section class="block" id="recursos">
+      <div class="section-head">
+        <h2>Feito para agilizar a mesa de jogo</h2>
+        <p>Sem contas de cabeça e sem perder o histórico da partida.</p>
+      </div>
       <div class="grid-3">
-        <div class="feature">
+        <div class="card">
           <div class="icon-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/></svg>
           </div>
           <h3>Calculadora de Cartas</h3>
           <p>Botões dedicados para Comprar 1, Comprar 5, Virar, Pular Todos e Curingas sem precisar somar de cabeça.</p>
         </div>
-        <div class="feature">
+        <div class="card">
           <div class="icon-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
           </div>
           <h3>Placar em Tela Cheia</h3>
           <p>Ao fechar uma rodada, o placar fica em destaque na mesa até o próximo toque, com som e confetes na vitória.</p>
         </div>
-        <div class="feature">
+        <div class="card">
           <div class="icon-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           </div>
@@ -258,11 +178,35 @@
         </div>
       </div>
     </section>
-
-    <footer>
-      <span>UNO Flip! Scorer • Licença MIT</span>
-      <a href="https://github.com/jonatas07rocha/uno-flip-scorer" target="_blank" rel="noopener">github.com/jonatas07rocha/uno-flip-scorer</a>
-    </footer>
   </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>UNO Flip! Scorer • Por <a href="https://jonatas07rocha.github.io/" target="_blank" rel="noopener" style="text-decoration:underline;">Jônatas Rocha</a></span>
+      <a href="https://github.com/jonatas07rocha/uno-flip-scorer" target="_blank" rel="noopener">github.com/jonatas07rocha/uno-flip-scorer</a>
+    </div>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const sunSvg = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+    const moonSvg = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+
+    function applyTheme(t) {
+      root.setAttribute("data-theme", t);
+      themeIcon.innerHTML = t === "light" ? moonSvg : sunSvg;
+      localStorage.setItem("portfolio-theme", t);
+    }
+
+    const saved = localStorage.getItem("portfolio-theme");
+    if (saved) applyTheme(saved);
+    else if (window.matchMedia("(prefers-color-scheme: light)").matches) applyTheme("light");
+
+    themeToggle.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light");
+    });
+  </script>
 </body>
 </html>
